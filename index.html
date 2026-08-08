@@ -20,13 +20,15 @@
         <button class="nav-item active" data-page="rpi"><span>01</span>RPI 계산기</button>
         <button class="nav-item" data-page="chem"><span>02</span>CHEM POC</button>
         <button class="nav-item" data-page="neubauer"><span>03</span>Neubauer</button>
+        <button class="nav-item" data-page="fibrosis"><span>04</span>Liver Fibrosis</button>
+        <button class="nav-item" data-page="solution"><span>05</span>Solution Prep</button>
         <p class="nav-group">MICROSCOPY</p>
-        <button class="nav-item" data-page="diff"><span>04</span>Diff &amp; Morphology</button>
-        <button class="nav-item" data-page="field"><span>05</span>Field Counter</button>
+        <button class="nav-item" data-page="diff"><span>06</span>Diff &amp; Morphology</button>
+        <button class="nav-item" data-page="field"><span>07</span>Field Counter</button>
         <p class="nav-group">LOG</p>
-        <button class="nav-item" data-page="history"><span>06</span>오늘 기록 <b id="historyCount">0</b></button>
+        <button class="nav-item" data-page="history"><span>08</span>오늘 기록 <b id="historyCount">0</b></button>
         <p class="nav-group">APP</p>
-        <button class="nav-item" data-page="about"><span>07</span>정보</button>
+        <button class="nav-item" data-page="about"><span>09</span>정보</button>
       </nav>
       <div class="sidebar-footer"><p>자료는 이 기기의 브라우저에만 저장됩니다. 환자 식별정보는 입력하지 마세요.</p></div>
     </aside>
@@ -43,7 +45,7 @@
         <div class="calculator-workbench">
           <div class="calculator-main">
 <article class="tool-card">
-          <div class="tool-header"><div><span class="tag">HEMATOLOGY</span><h2>Reticulocyte Production Index</h2></div><span class="status-dot">v1.0.2</span></div>
+          <div class="tool-header"><div><span class="tag">HEMATOLOGY</span><h2>Reticulocyte Production Index</h2></div><span class="status-dot">v1.1.0</span></div>
           <p class="formula">RPI = Retic × (환자 Hct ÷ 정상 Hct) ÷ 성숙 보정계수</p>
           <div class="form-grid">
             <label>Reticulocyte (%)<input id="rpiRetic" type="number" min="0" step="0.1" inputmode="decimal" /></label>
@@ -89,6 +91,95 @@
             <div class="history-rail-header"><div><span class="tag">TODAY ONLY</span><h2>오늘 기록</h2></div><button class="danger-button small-button" data-history-clear>삭제</button></div>
             <div class="history-list compact-history" data-history-list></div>
           </aside>
+        </div>
+      </section>
+
+      <section class="page" data-page-panel="fibrosis">
+        <div class="calculator-workbench">
+          <div class="calculator-main">
+            <article class="tool-card">
+              <div class="tool-header"><div><span class="tag">HEPATOLOGY · NON-INVASIVE</span><h2>Liver Fibrosis</h2></div></div>
+              <div class="tabs feature-tabs"><button class="tab active" data-feature-tab="fib4">FIB-4</button><button class="tab" data-feature-tab="apri">APRI</button></div>
+              <div class="tab-panel active" data-feature-panel="fib4">
+                <p class="formula">FIB-4 = (Age × AST) ÷ (Platelet × √ALT)</p>
+                <div class="form-grid"><label>Age (years)<input id="fib4Age" type="number" min="0.1" step="any" /></label><label>AST (U/L)<input id="fib4Ast" type="number" min="0.1" step="any" /></label><label>ALT (U/L)<input id="fib4Alt" type="number" min="0.1" step="any" /></label><label>Platelet (10⁹/L)<input id="fib4Platelet" type="number" min="0.1" step="any" /></label></div>
+                <p class="validation-message hidden" id="fib4Error" role="alert"></p>
+                <div class="result-grid"><div class="result-box primary"><span>FIB-4</span><strong id="fib4Result">—</strong></div><div class="result-box"><span>자동 해석</span><strong class="interpretation" id="fib4Interpretation">—</strong></div></div>
+                <p class="helper hidden" id="fib4AgeNote">35세 미만에서는 FIB-4의 판별력이 제한될 수 있습니다.</p>
+                <div class="button-row"><button class="primary-button" id="fib4Calculate">계산</button><button class="secondary-button" data-number-copy="fib4Result">숫자 복사</button><button class="secondary-button" id="fib4CopyAll">전체 결과 복사</button><button class="ghost-button" data-feature-reset="fib4">초기화</button></div>
+              </div>
+              <div class="tab-panel" data-feature-panel="apri">
+                <p class="formula">APRI = [(AST ÷ AST ULN) ÷ Platelet] × 100</p>
+                <div class="form-grid"><label>AST (U/L)<input id="apriAst" type="number" min="0.1" step="any" /></label><label>AST ULN (U/L)<input id="apriUln" type="number" min="0.1" step="any" value="38" /></label><label>Platelet (10⁹/L)<input id="apriPlatelet" type="number" min="0.1" step="any" /></label></div>
+                <p class="validation-message hidden" id="apriError" role="alert"></p>
+                <div class="result-grid"><div class="result-box primary"><span>APRI</span><strong id="apriResult">—</strong></div><div class="result-box"><span>자동 해석</span><strong class="interpretation" id="apriInterpretation">—</strong></div></div>
+                <p class="helper">APRI의 임상적 cutoff는 대상 질환, 평가 목적 및 적용 지침에 따라 달라질 수 있습니다. 이 구간은 범용적인 섬유화 단계 분류가 아닙니다.</p>
+                <div class="button-row"><button class="primary-button" id="apriCalculate">계산</button><button class="secondary-button" data-number-copy="apriResult">숫자 복사</button><button class="secondary-button" id="apriCopyAll">전체 결과 복사</button><button class="ghost-button" data-feature-reset="apri">초기화</button></div>
+              </div>
+            </article>
+          </div>
+          <aside class="history-rail"><div class="history-rail-header"><div><span class="tag">TODAY ONLY</span><h2>오늘 기록</h2></div><button class="danger-button small-button" data-history-clear>삭제</button></div><div class="history-list compact-history" data-history-list></div></aside>
+        </div>
+      </section>
+
+      <section class="page" data-page-panel="solution">
+        <div class="calculator-workbench solution-workbench">
+          <div class="calculator-main">
+            <article class="tool-card wide-card">
+              <div class="tool-header"><div><span class="tag">LABORATORY · SOLUTION</span><h2>Solution Prep</h2></div></div>
+              <div class="tabs feature-tabs solution-tabs"><button class="tab active" data-solution-tab="dilution">Dilution</button><button class="tab" data-solution-tab="factor">Dilution Factor</button><button class="tab" data-solution-tab="percent">Percent</button><button class="tab" data-solution-tab="molarity">Molarity</button><button class="tab" data-solution-tab="molality">Molality</button></div>
+
+              <div class="tab-panel active" data-solution-panel="dilution">
+                <p class="formula">C₁V₁ = C₂V₂ · V₁ = (C₂ × V₂) ÷ C₁</p>
+                <div class="form-grid"><label>Stock concentration C₁<input id="dilutionC1" type="number" min="0.000001" step="any" /></label><label>Target concentration C₂<input id="dilutionC2" type="number" min="0" step="any" /></label><label>Final volume V₂<input id="dilutionV2" type="number" min="0.000001" step="any" /></label><label>Final volume unit<select id="dilutionVolumeUnit"><option value="uL">µL</option><option value="mL" selected>mL</option><option value="L">L</option></select></label></div>
+                <p class="validation-message hidden" id="dilutionError" role="alert"></p>
+                <div class="result-grid three"><div class="result-box primary"><span>Stock solution</span><strong id="dilutionStock">—</strong></div><div class="result-box"><span>Theoretical diluent volume</span><strong id="dilutionDiluent">—</strong></div><div class="result-box"><span>Final volume</span><strong id="dilutionFinal">—</strong></div></div>
+                <p class="converted-result" id="dilutionConverted">Converted —</p>
+                <p class="helper hidden" id="dilutionPreparation"></p>
+                <div class="button-row"><button class="primary-button" id="dilutionCalculate">계산</button><button class="secondary-button" data-number-copy="dilutionStock">숫자 복사</button><button class="secondary-button" id="dilutionCopyAll">전체 결과 복사</button><button class="ghost-button" data-feature-reset="dilution">초기화</button></div>
+              </div>
+
+              <div class="tab-panel" data-solution-panel="factor">
+                <div class="segmented-control"><button class="segment active" data-factor-mode="sample">Sample volume에서 계산</button><button class="segment" data-factor-mode="final">Final volume에서 계산</button></div>
+                <p class="formula" id="factorFormula">Final volume = Sample volume × Dilution factor</p>
+                <div class="form-grid"><label>Dilution factor<input id="factorValue" type="number" min="1" step="any" /></label><label id="factorVolumeLabel">Sample volume<input id="factorVolume" type="number" min="0" step="any" /></label><label>Volume unit<select id="factorUnit"><option value="uL" selected>µL</option><option value="mL">mL</option><option value="L">L</option></select></label></div>
+                <p class="validation-message hidden" id="factorError" role="alert"></p>
+                <div class="result-grid three"><div class="result-box primary"><span>Sample volume</span><strong id="factorSample">—</strong></div><div class="result-box"><span>Final volume</span><strong id="factorFinal">—</strong></div><div class="result-box"><span>Diluent volume</span><strong id="factorDiluent">—</strong></div></div>
+                <p class="converted-result" id="factorConverted">Converted —</p>
+                <div class="button-row"><button class="primary-button" id="factorCalculate">계산</button><button class="secondary-button" data-number-copy="factorFinal">숫자 복사</button><button class="secondary-button" id="factorCopyAll">전체 결과 복사</button><button class="ghost-button" data-feature-reset="factor">초기화</button></div>
+              </div>
+
+              <div class="tab-panel" data-solution-panel="percent">
+                <div class="segmented-control"><button class="segment active" data-percent-mode="wv">% w/v</button><button class="segment" data-percent-mode="vv">% v/v</button><button class="segment" data-percent-mode="ww">% w/w</button></div>
+                <p class="formula" id="percentFormula">% w/v = g solute / 100 mL solution</p>
+                <div class="form-grid"><label>Target %<input id="percentTarget" type="number" min="0" max="100" step="any" /></label><label id="percentAmountLabel">Final volume<input id="percentAmount" type="number" min="0" step="any" /></label><label>Unit<select id="percentUnit"><option value="uL">µL</option><option value="mL" selected>mL</option><option value="L">L</option></select></label></div>
+                <p class="validation-message hidden" id="percentError" role="alert"></p>
+                <div class="result-grid three"><div class="result-box primary"><span id="percentPrimaryLabel">Required solute mass</span><strong id="percentPrimary">—</strong></div><div class="result-box"><span id="percentSecondaryLabel">Final volume</span><strong id="percentSecondary">—</strong></div><div class="result-box"><span>Converted</span><strong id="percentConverted">—</strong></div></div>
+                <p class="helper hidden" id="percentPreparation"></p>
+                <div class="button-row"><button class="primary-button" id="percentCalculate">계산</button><button class="secondary-button" data-number-copy="percentPrimary">숫자 복사</button><button class="secondary-button" id="percentCopyAll">전체 결과 복사</button><button class="ghost-button" data-feature-reset="percent">초기화</button></div>
+              </div>
+
+              <div class="tab-panel" data-solution-panel="molarity">
+                <p class="formula">mass (g) = M (mol/L) × Volume (L) × Molecular Weight (g/mol)</p>
+                <div class="form-grid"><label>Molecular weight (g/mol)<input id="molarityMw" type="number" min="0.000001" step="any" /></label><label>Target molarity<input id="molarityTarget" type="number" min="0" step="any" /></label><label>Molarity unit<select id="molarityUnit"><option value="molL">mol/L</option><option value="mmolL">mmol/L</option><option value="umolL">µmol/L</option></select></label><label>Final volume<input id="molarityVolume" type="number" min="0" step="any" /></label><label>Volume unit<select id="molarityVolumeUnit"><option value="uL">µL</option><option value="mL">mL</option><option value="L" selected>L</option></select></label></div>
+                <p class="validation-message hidden" id="molarityError" role="alert"></p>
+                <div class="result-grid"><div class="result-box primary"><span>Required mass</span><strong id="molarityMass">—</strong></div><div class="result-box"><span>Converted</span><strong id="molarityConverted">—</strong></div></div>
+                <p class="helper hidden" id="molarityPreparation"></p>
+                <div class="button-row"><button class="primary-button" id="molarityCalculate">계산</button><button class="secondary-button" data-number-copy="molarityMass">숫자 복사</button><button class="secondary-button" id="molarityCopyAll">전체 결과 복사</button><button class="ghost-button" data-feature-reset="molarity">초기화</button></div>
+              </div>
+
+              <div class="tab-panel" data-solution-panel="molality">
+                <p class="formula">required mass (g) = molality (mol/kg) × solvent mass (kg) × molecular weight</p>
+                <p class="helper"><strong>주의:</strong> Molality는 solution volume이 아니라 solvent mass를 사용합니다.</p>
+                <div class="form-grid"><label>Molecular weight (g/mol)<input id="molalityMw" type="number" min="0.000001" step="any" /></label><label>Target molality<input id="molalityTarget" type="number" min="0" step="any" /></label><label>Molality unit<select id="molalityUnit"><option value="molKg">mol/kg</option><option value="mmolKg">mmol/kg</option></select></label><label>Solvent mass<input id="molalitySolvent" type="number" min="0" step="any" /></label><label>Mass unit<select id="molalityMassUnit"><option value="mg">mg</option><option value="g">g</option><option value="kg" selected>kg</option></select></label></div>
+                <p class="validation-message hidden" id="molalityError" role="alert"></p>
+                <div class="result-grid"><div class="result-box primary"><span>Required solute mass</span><strong id="molalityMass">—</strong></div><div class="result-box"><span>Solvent mass</span><strong id="molalitySolventResult">—</strong></div></div>
+                <p class="converted-result" id="molalityConverted">Converted —</p>
+                <div class="button-row"><button class="primary-button" id="molalityCalculate">계산</button><button class="secondary-button" data-number-copy="molalityMass">숫자 복사</button><button class="secondary-button" id="molalityCopyAll">전체 결과 복사</button><button class="ghost-button" data-feature-reset="molality">초기화</button></div>
+              </div>
+            </article>
+          </div>
+          <aside class="history-rail"><div class="history-rail-header"><div><span class="tag">TODAY ONLY</span><h2>오늘 기록</h2></div><button class="danger-button small-button" data-history-clear>삭제</button></div><div class="history-list compact-history" data-history-list></div></aside>
         </div>
       </section>
 
@@ -186,15 +277,19 @@
             </div>
           </div>
           <dl class="about-meta">
-            <div><dt>Version</dt><dd>1.0.2</dd></div>
-            <div><dt>Build</dt><dd>2026-07-21</dd></div>
+            <div><dt>Version</dt><dd>1.1.0</dd></div>
+            <div><dt>Build</dt><dd>2026-08-08</dd></div>
             <div><dt>Developer</dt><dd>노의태</dd></div>
             <div><dt>Storage</dt><dd>이 기기의 브라우저</dd></div>
           </dl>
           <section class="release-notes">
             <span class="tag">WHAT'S NEW</span>
-            <h3>v1.0.2</h3>
+            <h3>v1.1.0</h3>
             <ul>
+              <li>FIB-4와 APRI 간섬유화 평가 계산기</li>
+              <li>Dilution, Dilution Factor, Percent Concentration</li>
+              <li>Molarity와 Molality 시약 질량 계산</li>
+              <li>공통 단위 변환, 전체 결과 복사 및 오늘 기록 연동</li>
               <li>목표 필드 도달 시 Field와 Main 증가 자동 잠금</li>
               <li>완료 배너, 목표 진행 상태 및 Field 실행 취소</li>
               <li>감소·실행 취소·목표 변경 시 자동 잠금 해제</li>

@@ -102,3 +102,13 @@
 .field-button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.35)}
 .dark .counter-panel.locked{border-color:#367b50}
 @media(max-width:760px){.field-progress-summary{margin-bottom:14px}.field-progress-summary strong{font-size:24px}}
+
+/* v1.1.0 liver fibrosis and solution prep */
+.feature-tabs{margin-bottom:18px}.solution-tabs{overflow-x:auto;scrollbar-width:thin}.solution-tabs .tab{flex:1;min-width:max-content}
+.result-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.result-box .interpretation{font-size:15px;line-height:1.55}
+.validation-message{margin:12px 0;padding:11px 13px;border:1px solid #df9ca4;border-radius:10px;background:#fff1f2;color:#8d2835;font-size:13px;font-weight:800}
+.converted-result{margin:12px 0 0;padding:11px 13px;border-radius:10px;background:var(--surface-2);color:var(--muted);font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.solution-workbench{max-width:1420px}.solution-workbench .calculator-main .tool-card{max-width:none}
+.dark .validation-message{background:#3d2025;border-color:#85414a;color:#ffc4cb}
+@media(max-width:760px){.result-grid.three{grid-template-columns:1fr}.solution-tabs .tab{min-width:120px}.feature-tabs{overflow-x:auto}.segmented-control{overflow-x:auto}.segmented-control .segment{min-width:max-content}}

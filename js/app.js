@@ -14,7 +14,7 @@ function saveHistoryItem(type,result,detail){const s=getHistory();s.items.unshif
 function renderHistory(){const s=getHistory();$('historyCount').textContent=s.items.length;const html=s.items.length?s.items.map(i=>`<article class="history-item"><div class="history-item-top"><span>${i.type}</span><time>${i.time}</time></div><strong>${i.result}</strong><p>${i.detail}</p></article>`).join(''):'<div class="empty-history">오늘 저장된 기록이 없습니다.</div>';qsa('[data-history-list]').forEach(list=>list.innerHTML=html)}
 function loadInputs(){return safeParse(INPUT_KEY,{})} function saveInput(id){const s=loadInputs();s[id]=$(id).value;localStorage.setItem(INPUT_KEY,JSON.stringify(s))}
 function restoreInputs(){const s=loadInputs();qsa('input:not([readonly]),select,textarea').forEach(el=>{if(s[el.id]!==undefined)el.value=s[el.id];el.addEventListener('input',()=>saveInput(el.id));el.addEventListener('change',()=>saveInput(el.id))})}
-const pageTitles={rpi:'RPI 계산기',chem:'CHEM POC',neubauer:'Neubauer Chamber',diff:'Diff & Morphology',field:'Field Counter',history:'오늘 기록',about:'정보'};
+const pageTitles={rpi:'RPI 계산기',chem:'CHEM POC',neubauer:'Neubauer Chamber',fibrosis:'Liver Fibrosis',solution:'Solution Prep',diff:'Diff & Morphology',field:'Field Counter',history:'오늘 기록',about:'정보'};
 function openPage(p){qsa('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===p));qsa('.page').forEach(x=>x.classList.toggle('active',x.dataset.pagePanel===p));$('pageTitle').textContent=pageTitles[p];$('sidebar').classList.remove('open');$('sidebarBackdrop').classList.remove('open')}
 qsa('.nav-item').forEach(b=>b.onclick=()=>openPage(b.dataset.page));$('mobileMenu').onclick=()=>{$('sidebar').classList.add('open');$('sidebarBackdrop').classList.add('open')};$('sidebarBackdrop').onclick=()=>{$('sidebar').classList.remove('open');$('sidebarBackdrop').classList.remove('open')};
 function maturation(h){if(h<=15)return 2.5;if(h<=25)return 2;if(h<=35)return 1.5;return 1}
@@ -32,6 +32,111 @@ qsa('[data-neubauer-mode]').forEach(b=>b.onclick=()=>updateNeu(b.dataset.neubaue
 qsa('.tab').forEach(t=>t.onclick=()=>{qsa('.tab').forEach(x=>x.classList.toggle('active',x===t));qsa('.tab-panel').forEach(p=>p.classList.toggle('active',p.dataset.panel===t.dataset.tab))});
 qsa('[data-copy-target]').forEach(b=>b.onclick=()=>{const t=$(b.dataset.copyTarget).textContent.trim();if(t==='—')return showToast('복사할 결과가 없습니다.');copyText(t.replace(/,/g,''))});
 qsa('[data-reset]').forEach(b=>b.onclick=()=>{if(b.dataset.reset==='rpi'){['rpiRetic','rpiHct'].forEach(id=>$(id).value='');$('rpiNormalHct').value=45;$('rpiMaturation').value='자동';setResult('rpiCorrected','—');setResult('rpiResult','—')}else{$('neubauerCells').value='';updateNeu(neubauerMode,true);setResult('neubauerResult','—');setResult('neubauerExpression','—')}});
+
+const unitFactors={volume:{uL:.001,mL:1,L:1000},mass:{mg:.001,g:1,kg:1000},amount:{umol:.000001,mmol:.001,mol:1},molarity:{umolL:.000001,mmolL:.001,molL:1},molality:{mmolKg:.001,molKg:1}};
+const unitLabels={uL:'µL',mL:'mL',L:'L',mg:'mg',g:'g',kg:'kg',umol:'µmol',mmol:'mmol',mol:'mol',umolL:'µmol/L',mmolL:'mmol/L',molL:'mol/L',mmolKg:'mmol/kg',molKg:'mol/kg'};
+function convertUnit(value,from,to,type){const factors=unitFactors[type];if(!factors||!Number.isFinite(value)||factors[from]===undefined||factors[to]===undefined)return NaN;return value*factors[from]/factors[to]}
+const volumeToMl=(value,unit)=>convertUnit(value,unit,'mL','volume');
+const volumeFromMl=(value,unit)=>convertUnit(value,'mL',unit,'volume');
+const massToG=(value,unit)=>convertUnit(value,unit,'g','mass');
+const massFromG=(value,unit)=>convertUnit(value,'g',unit,'mass');
+const molarityToMolL=(value,unit)=>convertUnit(value,unit,'molL','molarity');
+const molalityToMolKg=(value,unit)=>convertUnit(value,unit,'molKg','molality');
+function plainNumber(value,digits=6){return String(Number(value.toFixed(digits)))}
+function smartNumber(value,digits=4){return Number(value.toFixed(digits)).toLocaleString('ko-KR',{maximumFractionDigits:digits})}
+function validFinite(values){return values.every(Number.isFinite)}
+function showValidation(id,message=''){$(id).textContent=message;$(id).classList.toggle('hidden',!message)}
+function renderMeasured(id,value,unit,digits=4){$(id).textContent=`${smartNumber(value,digits)} ${unit}`;$(id).dataset.copyValue=plainNumber(value,digits)}
+function renderNumeric(id,value,digits=4){$(id).textContent=smartNumber(value,digits);$(id).dataset.copyValue=plainNumber(value,digits)}
+function clearMeasured(ids){ids.forEach(id=>{$(id).textContent='—';delete $(id).dataset.copyValue})}
+const calculationReports={};
+function storeReport(key,report){calculationReports[key]=report}
+function copyStoredReport(key){const report=calculationReports[key];if(!report)return showToast('복사할 결과가 없습니다.');copyText(report)}
+function beginCalculation(key,errorId,resultIds){delete calculationReports[key];showValidation(errorId);clearMeasured(resultIds);const preparation=$(`${key}Preparation`);if(preparation)preparation.classList.add('hidden')}
+qsa('[data-number-copy]').forEach(button=>button.onclick=()=>{const target=$(button.dataset.numberCopy),value=target.dataset.copyValue;if(value===undefined)return showToast('복사할 결과가 없습니다.');copyText(value)});
+
+qsa('[data-feature-tab]').forEach(button=>button.onclick=()=>{qsa('[data-feature-tab]').forEach(x=>x.classList.toggle('active',x===button));qsa('[data-feature-panel]').forEach(panel=>panel.classList.toggle('active',panel.dataset.featurePanel===button.dataset.featureTab))});
+qsa('[data-solution-tab]').forEach(button=>button.onclick=()=>{qsa('[data-solution-tab]').forEach(x=>x.classList.toggle('active',x===button));qsa('[data-solution-panel]').forEach(panel=>panel.classList.toggle('active',panel.dataset.solutionPanel===button.dataset.solutionTab))});
+
+function fib4Interpretation(age,value){if(value>=2.67)return'높은 위험 범위 — advanced fibrosis 가능성이 높은 범위입니다.';const lowCutoff=age>=65?2:1.3;if(value<lowCutoff)return'낮은 위험 범위 — advanced fibrosis 가능성이 낮은 범위입니다.';return'중간 위험 범위 — 추가 비침습성 간섬유화 평가를 고려할 수 있습니다.'}
+function calculateFib4(){
+  const age=numberValue('fib4Age'),ast=numberValue('fib4Ast'),alt=numberValue('fib4Alt'),platelet=numberValue('fib4Platelet');
+  beginCalculation('fib4','fib4Error',['fib4Result','fib4Interpretation']);$('fib4AgeNote').classList.add('hidden');
+  if(!validFinite([age,ast,alt,platelet])||[age,ast,alt,platelet].some(v=>v<=0)){showValidation('fib4Error','Age, AST, ALT, Platelet은 모두 0보다 커야 합니다.');return null}
+  const value=age*ast/(platelet*Math.sqrt(alt));
+  if(!Number.isFinite(value)){showValidation('fib4Error','계산 가능한 입력값을 확인하세요.');return null}
+  const interpretation=fib4Interpretation(age,value),note=age<35?'35세 미만에서는 FIB-4의 판별력이 제한될 수 있습니다.':'';
+  renderNumeric('fib4Result',value,3);$('fib4Interpretation').textContent=interpretation;$('fib4AgeNote').classList.toggle('hidden',!note);
+  const report=`FIB-4\nAge: ${age} years\nAST: ${ast} U/L\nALT: ${alt} U/L\nPlatelet: ${platelet} ×10⁹/L\nFIB-4: ${plainNumber(value,3)}\nInterpretation: ${interpretation}${note?`\nNote: ${note}`:''}`;
+  storeReport('fib4',report);saveHistoryItem('FIB-4',plainNumber(value,3),`Age ${age} · AST ${ast} · ALT ${alt} · Platelet ${platelet} · ${interpretation}`);return value;
+}
+$('fib4Calculate').onclick=calculateFib4;$('fib4CopyAll').onclick=()=>copyStoredReport('fib4');
+
+function apriInterpretation(value){return value<.5?'낮은 APRI 범위':value<=1.5?'중간 APRI 범위':'높은 APRI 범위'}
+function calculateApri(){
+  const ast=numberValue('apriAst'),uln=numberValue('apriUln'),platelet=numberValue('apriPlatelet');beginCalculation('apri','apriError',['apriResult','apriInterpretation']);
+  if(!validFinite([ast,uln,platelet])||[ast,uln,platelet].some(v=>v<=0)){showValidation('apriError','AST, AST ULN, Platelet은 모두 0보다 커야 합니다.');return null}
+  const value=(ast/uln)/platelet*100;if(!Number.isFinite(value)){showValidation('apriError','계산 가능한 입력값을 확인하세요.');return null}
+  const interpretation=apriInterpretation(value),note='APRI의 임상적 cutoff는 대상 질환, 평가 목적 및 적용 지침에 따라 달라질 수 있습니다. 이 구간은 범용적인 섬유화 단계 분류가 아닙니다.';
+  renderNumeric('apriResult',value,3);$('apriInterpretation').textContent=interpretation;
+  const report=`APRI\nAST: ${ast} U/L\nAST ULN: ${uln} U/L\nPlatelet: ${platelet} ×10⁹/L\nAPRI: ${plainNumber(value,3)}\nInterpretation: ${interpretation}\nNote: ${note}`;
+  storeReport('apri',report);saveHistoryItem('APRI',plainNumber(value,3),`AST ${ast} · ULN ${uln} · Platelet ${platelet} · ${interpretation}`);return value;
+}
+$('apriCalculate').onclick=calculateApri;$('apriCopyAll').onclick=()=>copyStoredReport('apri');
+
+function volumeConversions(ml){return `${smartNumber(volumeFromMl(ml,'uL'))} µL · ${smartNumber(ml)} mL · ${smartNumber(volumeFromMl(ml,'L'),6)} L`}
+function massConversions(g){return `${smartNumber(massFromG(g,'mg'))} mg · ${smartNumber(g,6)} g · ${smartNumber(massFromG(g,'kg'),8)} kg`}
+function calculateDilution(){
+  const c1=numberValue('dilutionC1'),c2=numberValue('dilutionC2'),v2=numberValue('dilutionV2'),unit=$('dilutionVolumeUnit').value;beginCalculation('dilution','dilutionError',['dilutionStock','dilutionDiluent','dilutionFinal','dilutionConverted']);
+  if(!validFinite([c1,c2,v2])||c1<=0||c2<0||c2>c1||v2<=0){showValidation('dilutionError','C₁ > 0, 0 ≤ C₂ ≤ C₁, V₂ > 0 조건을 확인하세요.');return null}
+  const finalMl=volumeToMl(v2,unit),stockMl=c2*finalMl/c1,diluentMl=finalMl-stockMl;if(!validFinite([finalMl,stockMl,diluentMl]))return showValidation('dilutionError','계산 가능한 입력값을 확인하세요.'),null;
+  const stock=volumeFromMl(stockMl,unit),diluent=volumeFromMl(diluentMl,unit),label=unitLabels[unit],preparation=`희석액을 추가하여 최종부피 ${plainNumber(v2)} ${label}로 맞추세요.`;renderMeasured('dilutionStock',stock,label);renderMeasured('dilutionDiluent',diluent,label);renderMeasured('dilutionFinal',v2,label);$('dilutionConverted').textContent=`Converted · Stock ${volumeConversions(stockMl)}`;$('dilutionPreparation').textContent=`Preparation · ${preparation}`;$('dilutionPreparation').classList.remove('hidden');
+  const report=`Dilution\nC1: ${c1}\nC2: ${c2}\nStock solution: ${plainNumber(stock)} ${label}\nFinal volume: ${v2} ${label}\nTheoretical diluent volume: ${plainNumber(diluent)} ${label}\nPreparation: ${preparation}`;storeReport('dilution',report);saveHistoryItem('Dilution',`${plainNumber(stock)} ${label} stock`,`${c1} → ${c2} · Final ${v2} ${label} · ${preparation}`);return{stock,diluent};
+}
+$('dilutionCalculate').onclick=calculateDilution;$('dilutionCopyAll').onclick=()=>copyStoredReport('dilution');
+
+let factorMode='sample';
+function setFactorMode(mode){factorMode=mode;qsa('[data-factor-mode]').forEach(b=>b.classList.toggle('active',b.dataset.factorMode===mode));$('factorVolumeLabel').childNodes[0].nodeValue=mode==='sample'?'Sample volume':'Final volume';$('factorFormula').textContent=mode==='sample'?'Final volume = Sample volume × Dilution factor':'Sample volume = Final volume ÷ Dilution factor'}
+qsa('[data-factor-mode]').forEach(b=>b.onclick=()=>setFactorMode(b.dataset.factorMode));
+function calculateFactor(){
+  const factor=numberValue('factorValue'),volume=numberValue('factorVolume'),unit=$('factorUnit').value;beginCalculation('factor','factorError',['factorSample','factorFinal','factorDiluent','factorConverted']);if(!validFinite([factor,volume])||factor<1||volume<0){showValidation('factorError','Dilution factor는 1 이상, 부피는 0 이상이어야 합니다.');return null}
+  const enteredMl=volumeToMl(volume,unit),sampleMl=factorMode==='sample'?enteredMl:enteredMl/factor,finalMl=factorMode==='sample'?enteredMl*factor:enteredMl,diluentMl=finalMl-sampleMl;if(!validFinite([sampleMl,finalMl,diluentMl]))return showValidation('factorError','계산 가능한 입력값을 확인하세요.'),null;
+  const sample=volumeFromMl(sampleMl,unit),final=volumeFromMl(finalMl,unit),diluent=volumeFromMl(diluentMl,unit),label=unitLabels[unit];renderMeasured('factorSample',sample,label);renderMeasured('factorFinal',final,label);renderMeasured('factorDiluent',diluent,label);$('factorConverted').textContent=`Converted · Final ${volumeConversions(finalMl)}`;
+  const report=`Dilution Factor\nMode: ${factorMode==='sample'?'Sample volume':'Final volume'}\nFactor: ${factor}×\nSample volume: ${plainNumber(sample)} ${label}\nFinal volume: ${plainNumber(final)} ${label}\nDiluent volume: ${plainNumber(diluent)} ${label}`;storeReport('factor',report);saveHistoryItem('Dilution Factor',`${factor}× · Final ${plainNumber(final)} ${label}`,`Sample ${plainNumber(sample)} ${label} · Diluent ${plainNumber(diluent)} ${label}`);return{sample,final,diluent};
+}
+$('factorCalculate').onclick=calculateFactor;$('factorCopyAll').onclick=()=>copyStoredReport('factor');
+
+let percentMode='wv';
+function setPercentMode(mode){percentMode=mode;qsa('[data-percent-mode]').forEach(b=>b.classList.toggle('active',b.dataset.percentMode===mode));const ww=mode==='ww',currentUnit=$('percentUnit').value,allowed=ww?['mg','g','kg']:['uL','mL','L'];$('percentAmountLabel').childNodes[0].nodeValue=ww?'Final solution mass':'Final volume';$('percentUnit').innerHTML=ww?'<option value="mg">mg</option><option value="g">g</option><option value="kg">kg</option>':'<option value="uL">µL</option><option value="mL">mL</option><option value="L">L</option>';$('percentUnit').value=allowed.includes(currentUnit)?currentUnit:ww?'g':'mL';$('percentFormula').textContent=mode==='wv'?'% w/v = g solute / 100 mL solution':mode==='vv'?'% v/v = mL solute / 100 mL solution':'% w/w = g solute / 100 g solution';$('percentPrimaryLabel').textContent=mode==='vv'?'Solute volume':'Required solute mass';$('percentSecondaryLabel').textContent=mode==='wv'?'Final volume':mode==='vv'?'Theoretical diluent volume':'Other component mass';$('percentPreparation').classList.add('hidden')}
+qsa('[data-percent-mode]').forEach(b=>b.onclick=()=>setPercentMode(b.dataset.percentMode));
+function calculatePercent(){
+  const target=numberValue('percentTarget'),amount=numberValue('percentAmount'),unit=$('percentUnit').value;beginCalculation('percent','percentError',['percentPrimary','percentSecondary','percentConverted']);if(!validFinite([target,amount])||target<0||target>100||amount<0){showValidation('percentError','Target은 0~100%, 최종 부피 또는 질량은 0 이상이어야 합니다.');return null}
+  let primary,secondary,primaryText,secondaryText,converted,type;
+  if(percentMode==='wv'){const ml=volumeToMl(amount,unit);primary=target*ml/100;secondary=amount;primaryText=`${plainNumber(primary)} g`;secondaryText=`${amount} ${unitLabels[unit]}`;converted=massConversions(primary);renderMeasured('percentPrimary',primary,'g');renderMeasured('percentSecondary',amount,unitLabels[unit]);type='% w/v'}
+  else if(percentMode==='vv'){const ml=volumeToMl(amount,unit),soluteMl=target*ml/100,diluentMl=ml-soluteMl;primary=volumeFromMl(soluteMl,unit);secondary=volumeFromMl(diluentMl,unit);primaryText=`${plainNumber(primary)} ${unitLabels[unit]}`;secondaryText=`${plainNumber(secondary)} ${unitLabels[unit]}`;converted=volumeConversions(soluteMl);renderMeasured('percentPrimary',primary,unitLabels[unit]);renderMeasured('percentSecondary',secondary,unitLabels[unit]);type='% v/v'}
+  else{const g=massToG(amount,unit),soluteG=target*g/100,remainderG=g-soluteG;primary=massFromG(soluteG,unit);secondary=massFromG(remainderG,unit);primaryText=`${plainNumber(primary)} ${unitLabels[unit]}`;secondaryText=`${plainNumber(secondary)} ${unitLabels[unit]}`;converted=massConversions(soluteG);renderMeasured('percentPrimary',primary,unitLabels[unit]);renderMeasured('percentSecondary',secondary,unitLabels[unit]);type='% w/w'}
+  const preparation=percentMode==='ww'?'':percentMode==='vv'?`희석액을 추가하여 최종부피 ${plainNumber(amount)} ${unitLabels[unit]}로 맞추세요.`:`시약을 용해한 뒤 최종부피를 ${plainNumber(amount)} ${unitLabels[unit]}로 맞추세요.`;$('percentConverted').textContent=converted;if(preparation){$('percentPreparation').textContent=`Preparation · ${preparation}`;$('percentPreparation').classList.remove('hidden')}const report=`${type}\nTarget: ${target}%\nRequired: ${primaryText}\n${$('percentSecondaryLabel').textContent}: ${secondaryText}${preparation?`\nPreparation: ${preparation}`:''}`;storeReport('percent',report);saveHistoryItem(type,primaryText,`Target ${target}% · ${preparation||`${$('percentSecondaryLabel').textContent} ${secondaryText}`}`);return{primary,secondary};
+}
+$('percentCalculate').onclick=calculatePercent;$('percentCopyAll').onclick=()=>copyStoredReport('percent');
+
+function calculateMolarity(){
+  const mw=numberValue('molarityMw'),target=numberValue('molarityTarget'),volume=numberValue('molarityVolume'),mUnit=$('molarityUnit').value,vUnit=$('molarityVolumeUnit').value;beginCalculation('molarity','molarityError',['molarityMass','molarityConverted']);if(!validFinite([mw,target,volume])||mw<=0||target<0||volume<0){showValidation('molarityError','Molecular weight는 0보다 크고, 농도와 부피는 0 이상이어야 합니다.');return null}
+  const molL=molarityToMolL(target,mUnit),liters=volumeFromMl(volumeToMl(volume,vUnit),'L'),massG=molL*liters*mw;if(!Number.isFinite(massG))return showValidation('molarityError','계산 가능한 입력값을 확인하세요.'),null;
+  const preparation=`시약을 용해한 뒤 최종부피를 ${plainNumber(volume)} ${unitLabels[vUnit]}로 맞추세요.`;renderMeasured('molarityMass',massG,'g',6);$('molarityConverted').textContent=massConversions(massG);$('molarityConverted').dataset.copyValue=plainNumber(massG,6);$('molarityPreparation').textContent=`Preparation · ${preparation}`;$('molarityPreparation').classList.remove('hidden');
+  const report=`Molarity\nMW: ${mw} g/mol\nTarget: ${target} ${unitLabels[mUnit]}\nFinal volume: ${volume} ${unitLabels[vUnit]}\nRequired mass: ${plainNumber(massG,6)} g\nPreparation: ${preparation}`;storeReport('molarity',report);saveHistoryItem('Molarity',`${plainNumber(massG,6)} g`,`MW ${mw} · ${target} ${unitLabels[mUnit]} · ${volume} ${unitLabels[vUnit]} · ${preparation}`);return massG;
+}
+$('molarityCalculate').onclick=calculateMolarity;$('molarityCopyAll').onclick=()=>copyStoredReport('molarity');
+
+function calculateMolality(){
+  const mw=numberValue('molalityMw'),target=numberValue('molalityTarget'),solvent=numberValue('molalitySolvent'),molUnit=$('molalityUnit').value,massUnit=$('molalityMassUnit').value;beginCalculation('molality','molalityError',['molalityMass','molalitySolventResult','molalityConverted']);if(!validFinite([mw,target,solvent])||mw<=0||target<0||solvent<0){showValidation('molalityError','Molecular weight는 0보다 크고, molality와 solvent mass는 0 이상이어야 합니다.');return null}
+  const molKg=molalityToMolKg(target,molUnit),solventKg=massFromG(massToG(solvent,massUnit),'kg'),massG=molKg*solventKg*mw;if(!Number.isFinite(massG))return showValidation('molalityError','계산 가능한 입력값을 확인하세요.'),null;
+  renderMeasured('molalityMass',massG,'g',6);renderMeasured('molalitySolventResult',solvent,unitLabels[massUnit]);$('molalityConverted').textContent=`Converted · Required ${massConversions(massG)}`;
+  const report=`Molality\nMW: ${mw} g/mol\nTarget: ${target} ${unitLabels[molUnit]}\nSolvent mass: ${solvent} ${unitLabels[massUnit]}\nRequired solute mass: ${plainNumber(massG,6)} g`;storeReport('molality',report);saveHistoryItem('Molality',`${plainNumber(massG,6)} g`,`MW ${mw} · ${target} ${unitLabels[molUnit]} · Solvent ${solvent} ${unitLabels[massUnit]}`);return massG;
+}
+$('molalityCalculate').onclick=calculateMolality;$('molalityCopyAll').onclick=()=>copyStoredReport('molality');
+
+const featureResetConfig={fib4:{inputs:['fib4Age','fib4Ast','fib4Alt','fib4Platelet'],results:['fib4Result','fib4Interpretation'],error:'fib4Error'},apri:{inputs:['apriAst','apriPlatelet'],results:['apriResult','apriInterpretation'],error:'apriError',defaults:{apriUln:'38'}},dilution:{inputs:['dilutionC1','dilutionC2','dilutionV2'],results:['dilutionStock','dilutionDiluent','dilutionFinal'],extra:['dilutionConverted'],error:'dilutionError'},factor:{inputs:['factorValue','factorVolume'],results:['factorSample','factorFinal','factorDiluent'],extra:['factorConverted'],error:'factorError'},percent:{inputs:['percentTarget','percentAmount'],results:['percentPrimary','percentSecondary','percentConverted'],error:'percentError'},molarity:{inputs:['molarityMw','molarityTarget','molarityVolume'],results:['molarityMass','molarityConverted'],error:'molarityError'},molality:{inputs:['molalityMw','molalityTarget','molalitySolvent'],results:['molalityMass','molalitySolventResult'],extra:['molalityConverted'],error:'molalityError'}};
+qsa('[data-feature-reset]').forEach(button=>button.onclick=()=>{const key=button.dataset.featureReset,c=featureResetConfig[key];c.inputs?.forEach(id=>{$(id).value='';saveInput(id)});Object.entries(c.defaults||{}).forEach(([id,value])=>{$(id).value=value;saveInput(id)});clearMeasured(c.results||[]);(c.extra||[]).forEach(id=>$(id).textContent='Converted —');showValidation(c.error);delete calculationReports[key];const preparation=$(`${key}Preparation`);if(preparation)preparation.classList.add('hidden');if(key==='fib4')$('fib4AgeNote').classList.add('hidden')});
 
 const diffTypes=[
   {name:'Neutrophil',included:true},
@@ -319,4 +424,4 @@ function clearHistory(){localStorage.setItem(HISTORY_KEY,JSON.stringify({date:to
 function applyTheme(t){document.body.classList.toggle('dark',t==='dark');$('themeToggle').textContent=t==='dark'?'라이트':'다크';localStorage.setItem(THEME_KEY,t)}$('themeToggle').onclick=()=>applyTheme(document.body.classList.contains('dark')?'light':'dark');
 let deferredPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installButton').classList.remove('hidden')});$('installButton').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installButton').classList.add('hidden')};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
-restoreInputs();applyTheme(localStorage.getItem(THEME_KEY)||'light');updateNeu('wbc');renderHistory();renderKeyMapping();renderDiff();saveField();renderMorph();
+restoreInputs();setPercentMode('wv');applyTheme(localStorage.getItem(THEME_KEY)||'light');updateNeu('wbc');renderHistory();renderKeyMapping();renderDiff();saveField();renderMorph();

@@ -1,10 +1,13 @@
-# LabToolkit v1.0.2
+# LabToolkit v1.1.0
 
 임상검사실 계산과 현미경 작업을 위한 정적 PWA 도구입니다.
 
 ## 주요 기능
 
 - RPI, BE(B), AG, Calculated Osmolality, Ca(7.4), 2021 CKD-EPI eGFR
+- FIB-4, APRI 간섬유화 평가
+- Dilution, Dilution Factor, % w/v, % v/v, % w/w
+- Molarity, Molality 및 공통 단위 변환
 - Neubauer WBC/RBC 계산
 - Diff Counter와 Morphology Note 통합
 - nRBC 별도 집계
@@ -27,9 +30,19 @@
 
 ## Release
 
-- Version: 1.0.2
-- Build: 2026-07-21
+- Version: 1.1.0
+- Build: 2026-08-08
 - Developer: 노의태
+
+### v1.1.0
+
+- FIB-4와 연령별 비진단적 위험 범위 해석
+- 사용자 AST ULN을 적용하는 APRI 계산
+- Dilution 및 두 방식의 Dilution Factor 계산
+- % w/v, % v/v, % w/w 농도 조제 계산
+- Molarity와 Molality 기반 시약 질량 계산
+- 부피, 질량, amount, molarity, molality 공통 단위 변환
+- 숫자 복사, 전체 결과 복사, 초기화 및 오늘 기록 연동
 
 ### v1.0.2
 
